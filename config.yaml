@@ -1,0 +1,11 @@
+llm:
+  model: Pro/MiniMaxAI/MiniMax-M2.5
+  temperature: 0.7
+  api_key: sk-wwigdndjbwzexwpcqgerhqgipblmituxvranlsqwyatjscph
+  base_url: https://api.siliconflow.cn/v1
+
+max_retries: 3
+
+code_output_dir: ./output
+
+log_level: INFO
