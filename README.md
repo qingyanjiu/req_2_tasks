@@ -20,13 +20,15 @@ test/
 │   │   ├── coder.py         # Code Agent - 生成代码
 │   │   ├── tester.py        # Test Agent - 测试验证
 │   │   └── development_breakdown.py  # Development Breakdown Agent - 任务分解
-│   └── workflows/
-│       └── agent_graph.py   # LangGraph工作流编排
+│   ├── workflows/
+│   │   └── agent_graph.py   # LangGraph工作流编排
+│   └── tools/
+│       └── markdown_writer.py  # Markdown文件输出工具
 ├── requirements/            # 需求文档示例
 │   ├── 电商网站需求文档.md
 │   ├── 任务管理系统需求文档.md
 │   └── 在线教育平台需求文档.md
-└── output/                  # 生成的代码输出目录
+└── output/                  # 生成的输出目录
 ```
 
 ## 使用方法
@@ -36,9 +38,20 @@ test/
 pip install -e .
 ```
 
-### 2. 配置API Key
-```bash
-export OPENAI_API_KEY=your-openai-api-key
+### 2. 配置API Key（从配置文件读取）
+编辑 `config.yaml` 文件，配置API Key和其他参数：
+```yaml
+llm:
+  model: gpt-4  # 或其他模型
+  temperature: 0.7
+  api_key: your-api-key-here  # 在这里配置API Key
+  base_url: https://api.openai.com/v1  # 可选，自定义API地址
+
+max_retries: 3
+
+code_output_dir: ./output
+
+log_level: INFO
 ```
 
 ### 3. 运行程序
@@ -48,7 +61,7 @@ export OPENAI_API_KEY=your-openai-api-key
 # 使用需求文档文件
 python3 -m src.main -p "电商网站" -r "requirements/电商网站需求文档.md"
 
-# 使用简单的需求文件
+# 使用其他需求文档
 python3 -m src.main -p "任务管理系统" -r "requirements/任务管理系统需求文档.md"
 ```
 
@@ -57,7 +70,26 @@ python3 -m src.main -p "任务管理系统" -r "requirements/任务管理系统�
 python3 -m src.main -p "博客系统" -r "创建一个博客系统，包含用户注册、文章发布、评论功能"
 ```
 
-### 4. 测试单个Agent
+#### 方式3：断点续跑（继续执行已完成的任务）
+```bash
+# 从已有的项目目录继续执行
+python3 -m src.main --resume "电商网站-20260313_120000"
+
+# 或使用简写
+python3 -m src.main -m "电商网站-20260313_120000"
+```
+> 断点续跑会自动检测已完成的任务并跳过，只执行未完成的任务
+
+### 4. 命令行参数
+| 参数 | 简写 | 说明 | 示例 |
+| :--- | :---: | :--- | :--- |
+| `--project` | `-p` | 项目名称 | `-p "电商网站"` |
+| `--requirements` | `-r` | 需求文件路径或文本 | `-r "requirements/电商.md"` |
+| `--retries` | - | 最大重试次数（默认3） | `--retries 5` |
+| `--model` | - | 使用的模型 | `--model gpt-4` |
+| `--resume` | `-m` | 断点续跑（指定output目录名） | `-m "项目名-时间戳"` |
+
+### 5. 测试单个Agent
 
 #### 测试Planner Agent
 ```bash
@@ -69,13 +101,6 @@ python3 test_planner_demo.py
 python3 test_development_breakdown.py
 ```
 
-### 4. 命令行参数
-- `-p, --project`: 项目名称
-- `-r, --requirements`: 项目需求描述
-- `--retries`: 最大重试次数 (默认3)
-- `--api-key`: OpenAI API Key
-- `--model`: 使用的模型 (默认gpt-4)
-
 ## 工作流程
 1. **Planner Agent**: 分析需求，划分模块，拆解功能任务
 2. **Development Breakdown Agent**: 将功能任务细化为开发任务（设计、开发、测试等）
@@ -83,6 +108,45 @@ python3 test_development_breakdown.py
 4. **Code Agent**: 根据任务生成代码
 5. **Test Agent**: 测试验证代码质量
 6. **重试机制**: 失败自动重试，超过次数记录日志
+
+## 输出文件结构
+
+每个项目会生成独立的文件夹，命名格式为 `项目名称-时间戳`：
+```
+output/
+└── 项目名称-时间戳/
+    ├── 01_需求分解/
+    │   └── 项目名称-需求分解-时间.md    # 需求分析结果
+    ├── 02_任务拆解/
+    │   ├── 需求点1-plan-时间.md         # 每个需求点的任务拆解（横向表格）
+    │   ├── 需求点2-plan-时间.md
+    │   └── 任务详情/                    # 每个任务的详细说明
+    │       ├── 任务1-时间.md
+    │       └── 任务2-时间.md
+    ├── 03_代码生成/
+    │   └── ...
+    └── 04_测试结果/
+        └── ...
+```
+
+### 任务拆解表格格式（横向）
+每个plan文件包含一个横向表格，每行一个task：
+
+```markdown
+# 用户注册功能-plan
+
+## 任务列表（共 5 个任务）
+
+| # | 任务类型 | 任务名称 | 预估工时(h) | 验收标准 | 技术要求 | 交付物 | 依赖 |
+| :---: | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
+| 1 | **PROTOTYPE** | 用户注册页面原型设计 | 6 | 原型完整；支持移动端 | 使用Figma | Figma文件 | - |
+| 2 | **DATABASE** | 用户注册数据库设计 | 4 | 表结构完整 | MySQL | ER图 | - |
+| 3 | **BACKEND** | 后端API开发 | 12 | 功能完整 | Node.js | API代码 | - |
+| 4 | **FRONTEND** | 前端页面开发 | 10 | 页面完整 | Vue.js | 前端代码 | - |
+| 5 | **UNIT_TEST** | 单元测试 | 6 | 覆盖率>80% | Jest | 测试代码 | - |
+
+**总预估工时: 38 小时**
+```
 
 ## 任务类型说明
 
@@ -107,64 +171,6 @@ python3 test_development_breakdown.py
 ### 部署和文档类任务
 - **DEPLOYMENT**: 环境配置、部署脚本
 - **DOCUMENTATION**: 技术文档、用户手册
-
-## 示例输出
-
-### Development Breakdown Agent 测试结果
-```bash
-$ python3 test_development_breakdown.py
-🔧 Development Breakdown Agent 测试
-🎯 示例功能任务: 用户注册功能开发
-🔨 开始任务分解...
-✅ 任务分解完成，生成 9 个细粒度任务
-
-📋 任务分解结果:
-🎨 PROTOTYPE (1个任务):
-  📌 用户注册页面原型设计
-  预估工时: 6 小时
-
-💾 DATABASE (1个任务):
-  📌 用户注册数据库设计
-  预估工时: 4 小时
-
-⚙️ BACKEND (1个任务):
-  📌 用户注册后端API开发
-  预估工时: 12 小时
-
-🌐 FRONTEND (1个任务):
-  📌 用户注册前端页面开发
-  预估工时: 10 小时
-
-🧪 UNIT_TEST (1个任务):
-  📌 用户注册单元测试
-  预估工时: 6 小时
-
-📊 项目统计信息:
-  总任务数: 9
-  总预估工时: 56 小时
-  依赖关系数: 4
-```
-
-### 从文件读取需求
-```bash
-$ python3 -m src.main -p "电商网站" -r "requirements/电商网站需求文档.md"
-开始处理项目: 电商网站
-需求长度: 4567 字符
-执行 Planner Agent 分析需求...
-分析完成，生成 15 个功能任务
-执行 Development Breakdown Agent...
-任务分解完成，生成 120 个细粒度任务
-执行 Code Agent...
-任务 用户注册后端API开发 代码生成完成
-执行 Test Agent...
-任务 用户注册单元测试 测试通过
-...
-执行完成!
-功能任务: 15
-细粒度任务: 120
-完成的任务: 118
-失败的任务: 2
-```
 
 ## 需求文件示例
 

@@ -1,0 +1,31 @@
+# Requirements for requirement-agent
+# Generated with pip freeze
+# Python version: >=3.9,<4.0
+
+# Core dependencies
+langchain==0.3.28
+langchain-core==0.3.83
+langchain-openai==0.3.35
+langchain-text-splitters==0.3.11
+langgraph==0.6.11
+langgraph-checkpoint==2.1.2
+langgraph-prebuilt==0.6.5
+langgraph-sdk==0.2.9
+
+# Other dependencies
+pydantic==2.12.5
+pydantic_core==2.41.5
+pyyaml==6.0.3
+loguru==0.7.3
+
+# Optional dependencies
+openai==2.26.0
+tiktoken==0.12.0
+orjson==3.11.5
+httpx==0.28.1
+anyio==4.12.1
+requests==2.32.5
+requests-toolbelt==1.0.0
+urllib3==2.6.3
+certifi==2026.2.25
+charset-normalizer==3.4.5

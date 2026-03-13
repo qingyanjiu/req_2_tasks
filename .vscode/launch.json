@@ -1,0 +1,20 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+
+
+        {
+            "name": "Debug src.main",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "src.main",         // 对应命令行 -m src.main
+            "args": [
+                "-p", "test",
+                // "-r", "创建一个博客系统，包含用户注册、文章发布、评论功能",
+                "-m", "test-20260313_121540"
+            ],
+            "console": "integratedTerminal", // 使用 VSCode 终端
+            "justMyCode": true
+        }
+    ]
+}

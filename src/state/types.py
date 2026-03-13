@@ -88,3 +88,5 @@ class AgentState(TypedDict):
     logs: List[Dict[str, Any]]
     project_timeline: Dict[str, Any]
     task_dependencies: List[Dict[str, Any]]
+    skip_tasks: List[str]
+    is_resume: bool

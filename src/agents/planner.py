@@ -4,7 +4,7 @@ from typing import List
 import json
 import uuid
 
-from src.state.types import DevTask, ProjectContext, TaskStatus
+from src.state.types import DevTask, ProjectContext, TaskStatus, TaskType
 from src.config import config
 
 
@@ -41,6 +41,7 @@ class PlannerAgent:
             temperature=config.llm.temperature,
             api_key=config.llm.api_key,
             base_url=config.llm.base_url,
+            max_tokens=config.llm.max_tokens,
         )
         self.prompt = ChatPromptTemplate.from_template(PLANNER_PROMPT)
         self.chain = self.prompt | self.llm
@@ -56,7 +57,13 @@ class PlannerAgent:
         elif "```" in content:
             content = content.split("```")[1].split("```")[0]
 
-        data = json.loads(content.strip())
+        # 尝试解析JSON，失败时返回空结果
+        try:
+            data = json.loads(content.strip())
+        except json.JSONDecodeError:
+            # 返回空的任务列表
+            return [], []
+
         modules = data.get("modules", [])
 
         tasks = []
@@ -68,17 +75,10 @@ class PlannerAgent:
                 module=task_data["module"],
                 priority=task_data.get("priority", 3),
                 status=TaskStatus.PENDING,
+                task_type=TaskType.FUNCTIONAL,  # Planner创建的是功能任务
             )
             tasks.append(task)
 
         tasks.sort(key=lambda t: t.priority)
 
         return modules, tasks
-
-    def create_project_context(
-        self, project_name: str, requirements: str
-    ) -> ProjectContext:
-        modules, tasks = self.analyze_requirements(requirements)
-        return ProjectContext(
-            project_name=project_name, requirements=requirements, modules=modules
-        )
