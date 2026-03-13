@@ -223,8 +223,8 @@ def save_breakdown_results_separate(
 
 ## 任务列表（共 {len(detailed_tasks)} 个任务）
 
-| # | 任务类型 | 任务名称 | 预估工时(h) | 技术要求 | 交付物 | 依赖 |
-| :---: | :--- | :--- | :---: | :--- | :--- | :--- |
+| # | 任务类型 | 任务名称 | 预估工时(h) | 技术要求 | 交付物 |
+| :---: | :--- | :--- | :---: | :--- | :--- |
 """
     for i, task in enumerate(detailed_tasks, 1):
         task_type = task.get("task_type", "N/A").upper()
@@ -232,13 +232,8 @@ def save_breakdown_results_separate(
         hours = task.get("estimated_hours", 0)
         tech_req = "；".join(task.get("technical_requirements", [])[:2])
         deliverables = "；".join(task.get("deliverables", [])[:2])
-        deps = (
-            "；".join(task.get("dependencies", [])[:2])
-            if task.get("dependencies")
-            else "-"
-        )
 
-        summary_content += f"| {i} | **{task_type}** | {task_title} | {hours} | {tech_req} | {deliverables} | {deps} |\n"
+        summary_content += f"| {i} | **{task_type}** | {task_title} | {hours} | {tech_req} | {deliverables} |\n"
 
     # 添加总计
     total_hours = sum(task.get("estimated_hours", 0) for task in detailed_tasks)
