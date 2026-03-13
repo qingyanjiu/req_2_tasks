@@ -333,6 +333,7 @@ class MockDevelopmentTaskBreakdownAgent:
             TaskType.MANUAL_TEST,
             TaskType.DEPLOYMENT,
             TaskType.DOCUMENTATION,
+            TaskType.TEST_CASE,
         ]
 
         for i, task in enumerate(detailed_tasks):

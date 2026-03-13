@@ -89,7 +89,10 @@ def development_breakdown_node(state: AgentState) -> AgentState:
 
     # 遍历所有任务，添加编号
     for idx, task in enumerate(all_tasks_for_breakdown, 1):
-        task_idx = int(task.task_id.split("_")[1])
+        task_idx = task.task_id
+        logger.info(
+            f"遍历任务列表: idx={idx}, task.task_idx={task_idx}, task.title={task.title}"
+        )
         # 跳过已完成的任务
         if skip_tasks and task.title in skip_tasks:
             logger.info(f"跳过已完成的任务: {task.title}")
@@ -128,11 +131,13 @@ def development_breakdown_node(state: AgentState) -> AgentState:
                 saved_files = save_breakdown_results_separate(
                     parent_task_title=task.title,
                     # 从task_id提取原始编号
-                    parent_task_index=task_idx,  
+                    parent_task_index=task_idx,
                     detailed_tasks=task_data,
                     project_name=project_name,
                 )
-                logger.info(f"任务 [{task_idx}] '{task.title}' 文件保存成功: {saved_files}")
+                logger.info(
+                    f"任务 [{task_idx}] '{task.title}' 文件保存成功: {saved_files}"
+                )
             except Exception as e:
                 logger.error(f"保存任务 '{task.title}' 文件失败: {e}")
 

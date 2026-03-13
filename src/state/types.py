@@ -33,10 +33,11 @@ class TaskType(str, Enum):
     # 部署类任务
     DEPLOYMENT = "deployment"  # 部署
     DOCUMENTATION = "documentation"  # 文档编写
+    TEST_CASE = "test_case"  # 测试用例编写
 
 
 class DevTask(BaseModel):
-    task_id: str
+    task_id: int
     title: str
     description: str
     module: str
@@ -56,7 +57,7 @@ class DetailedDevTask(BaseModel):
     """细粒度开发任务"""
 
     task_id: str
-    parent_task_id: str  # 父任务ID
+    parent_task_id: int  # 父任务ID
     title: str
     description: str
     task_type: TaskType

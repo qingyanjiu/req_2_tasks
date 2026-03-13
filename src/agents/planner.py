@@ -12,6 +12,7 @@ PLANNER_PROMPT = """你是一个专业的项目规划师。根据用户提供的
 1. 理解项目需求
 2. 划分功能模块
 3. 拆解具体的开发任务
+4. 专注于功能前后端开发以及可能有性能问题的核心逻辑开发任务，对于前端交互的优化可以不写
 
 项目需求：
 {requirements}
@@ -67,9 +68,9 @@ class PlannerAgent:
         modules = data.get("modules", [])
 
         tasks = []
-        for task_data in data.get("tasks", []):
+        for idx, task_data in enumerate(data.get("tasks", [])):
             task = DevTask(
-                task_id=str(uuid.uuid4()),
+                task_id=idx + 1,
                 title=task_data["title"],
                 description=task_data["description"],
                 module=task_data["module"],
@@ -78,7 +79,5 @@ class PlannerAgent:
                 task_type=TaskType.FUNCTIONAL,  # Planner创建的是功能任务
             )
             tasks.append(task)
-
-        tasks.sort(key=lambda t: t.priority)
 
         return modules, tasks

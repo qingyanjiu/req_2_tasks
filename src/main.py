@@ -119,17 +119,8 @@ def run_requirement_agent(
     tasks = []
     if is_resume and plan_tasks:
         logger.info(f"Resume模式：从现有文件加载 {len(plan_tasks)} 个任务")
-        for idx, title in plan_tasks:
-            task = DevTask(
-                task_id=f"task_{idx}",
-                title=title,
-                description="",
-                module="",
-                task_type=TaskType.FUNCTIONAL,
-                priority=1,
-            )
-            tasks.append(task)
-        # 过滤掉已完成的任务（按索引比对）
+
+        # 先收集已完成的任务索引
         completed_indices = set()
         breakdown_dir = None
         if project_dir:
@@ -137,14 +128,23 @@ def run_requirement_agent(
             if breakdown_dir.exists():
                 for md_file in breakdown_dir.glob("*.md"):
                     filename = md_file.stem
-                    # 文件名格式: "编号-任务标题-plan-时间戳" 或 "编号-任务标题-plan"
                     match = re.match(r"^(\d+)-", filename)
                     if match:
                         completed_indices.add(int(match.group(1)))
 
-        tasks = [
-            t for t in tasks if int(t.task_id.split("_")[1]) not in completed_indices
-        ]
+        # 只添加未完成的任务，保留原始编号
+        for idx, title in plan_tasks:
+            if idx not in completed_indices:
+                task = DevTask(
+                    task_id=idx,
+                    title=title,
+                    description="",
+                    module="",
+                    task_type=TaskType.FUNCTIONAL,
+                    priority=1,
+                )
+                tasks.append(task)
+
         logger.info(f"过滤后剩余 {len(tasks)} 个任务需要处理")
 
     initial_state: AgentState = {
